@@ -1,288 +1,118 @@
-"use client";
-
-import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import ContactBand from "@/components/ContactBand";
 import FAQSection from "@/components/FAQSection";
 import { siteConfig } from "@/lib/siteConfig";
+import { getSiteSettings } from "@/lib/settingsApi";
 import styles from "./about.module.css";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-// ─────────────── Data ───────────────────────────────────
-const pillars = [
+const PRINCIPLES = [
   {
-    num: "01",
-    title: "Digital Mastery",
-    desc: "Leveraging cutting-edge technology and intelligent materials to push the boundaries of modern architecture.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-      </svg>
-    ),
+    title: "Listen before drawing",
+    text: "The first meeting is about how you live or work, your budget and your site. The drawings come after, and they answer those things.",
   },
   {
-    num: "02",
-    title: "Technical Excellence",
-    desc: "A meticulous attention to detail that ensures every joint, surface, and light fixture is flawlessly executed.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-      </svg>
-    ),
+    title: "Design for daily life",
+    text: "Light, storage, circulation, maintenance. We care about how a space feels on an ordinary Tuesday, not only in the photos.",
   },
   {
-    num: "03",
-    title: "Timeless Legacy",
-    desc: "Building structures that transcend trends, designed to stand as architectural landmarks for the future.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      </svg>
-    ),
+    title: "Stay until it's built",
+    text: "The same team follows the work on site, checks every milestone and keeps you informed, so the result matches what you approved.",
   },
 ];
 
+const REMOTE = { city: "Remote", country: "Worldwide", note: "Online consultation, concept design and drawings for projects abroad." };
 
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
 
-// ────────────────────────────────────────────────────────
-export default function AboutClient() {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      // ── Hero entrance ────────────────────────────────
-      const heroTl = gsap.timeline({ delay: 0.15 });
-      heroTl
-        .from(".js-pre-title", { opacity: 0, y: 20, duration: 0.8, ease: "power3.out" })
-        .from(
-          ".js-main-title .js-word",
-          { opacity: 0, yPercent: 110, duration: 1.1, stagger: 0.09, ease: "power4.out" },
-          "-=0.4"
-        )
-        .from(
-          ".js-hero-desc",
-          { opacity: 0, y: 30, duration: 0.9, ease: "power3.out" },
-          "-=0.5"
-        );
-
-      // ── Hero parallax image on scroll ───────────────
-      gsap.to(".js-hero-img", {
-        yPercent: 20,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".js-hero-img-wrap",
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1.5,
-        },
-      });
-
-      // ── Scroll hint line ─────────────────────────────
-      gsap.from(".js-hero-line", {
-        scaleX: 0,
-        transformOrigin: "left",
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".js-hero-line",
-          start: "top 90%",
-          end: "top 60%",
-          scrub: 1,
-        },
-      });
-
-
-
-      // ── Philosophy split (fade columns only; paragraphs slide — avoids stacked opacity: 0)
-      const philoTrigger = ".js-philo-section";
-      const philoScroll = () => ({
-        trigger: philoTrigger,
-        start: "top 75%",
-        once: true,
-        toggleActions: "play none none none",
-      });
-      gsap.from(".js-philo-left", {
-        opacity: 0,
-        x: -40,
-        duration: 1.1,
-        ease: "power3.out",
-        scrollTrigger: philoScroll(),
-      });
-      gsap.from(".js-philo-right", {
-        opacity: 0,
-        x: 40,
-        duration: 1.1,
-        ease: "power3.out",
-        scrollTrigger: philoScroll(),
-      });
-      gsap.from(".js-philo-p", {
-        y: 24,
-        duration: 0.8,
-        stagger: 0.15,
-        ease: "power3.out",
-        scrollTrigger: philoScroll(),
-      });
-
-      // ── Pillars stagger from bottom ──────────────────
-      gsap.from(".js-pillar-title", {
-        opacity: 0,
-        y: 40,
-        duration: 0.9,
-        stagger: 0,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".js-pillars-section", start: "top 75%" },
-      });
-      ScrollTrigger.batch(".js-pillar", {
-        onEnter: (els) =>
-          gsap.to(els, { opacity: 1, y: 0, stagger: 0.12, duration: 1, ease: "power3.out" }),
-        start: "top 85%",
-      });
-
-
-
-      // ── Generic section title reveals ────────────────
-      gsap.utils.toArray<HTMLElement>(".js-reveal-title").forEach((el) => {
-        gsap.from(el, {
-          opacity: 0,
-          y: 40,
-          duration: 1,
-          ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 80%" },
-        });
-      });
-    },
-    { scope: containerRef }
-  );
-
+/** Studio page. Motion is CSS-only (load sequence + scroll reveals). */
+export default async function AboutClient() {
+  const { studios } = await getSiteSettings();
+  const offices = [...studios, REMOTE];
   return (
-    <div ref={containerRef} className={styles.main}>
-
-      {/* ─── HERO ──────────────────────────────────────── */}
-      <section className={styles.hero}>
+    <div className={styles.page}>
+      {/* ─── Intro ─── */}
+      <section className={styles.intro}>
         <div className="container">
-          <div className={styles.heroContent}>
-            <span className={`js-pre-title ${styles.preTitle}`}>Meet the team</span>
-            <h1 className={`js-main-title ${styles.mainTitle}`}>
-              {["People", "behind", "every", "space", "we", "create."].map((w) => (
-                <span key={w} className={styles.wordWrap}>
-                  <span className={`js-word ${styles.word}`}>{w}</span>
-                </span>
-              ))}
-            </h1>
-            <p className={`js-hero-desc ${styles.heroDesc}`}>
-              {siteConfig.aboutLead}
-              <br /><br />
-              <strong>{siteConfig.locationsLine}</strong>
-              <br />
-              What we do: <strong>{siteConfig.services.join(" · ")}</strong>.
-            </p>
-
-            {/* Hero line hint */}
-            <div className={styles.heroLineWrapper}>
-              <div className={`js-hero-line ${styles.heroLine}`} />
-              <span className={styles.heroLineLabel}>Scroll to explore</span>
-            </div>
+          <span className={`label ${styles.introLabel}`}>The studio</span>
+          <h1 className={styles.title}>
+            <span className={styles.line}><span>People who design</span></span>
+            <span className={styles.line}><span>and stay to build</span></span>
+          </h1>
+          <div className={styles.introFoot}>
+            <p>{siteConfig.aboutLead}</p>
+            <Link href="/projects" className="link">
+              See the work
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </Link>
           </div>
-        </div>
-
-        {/* Full-bleed parallax image */}
-        <div className={`js-hero-img-wrap ${styles.heroImageWrapper}`}>
-          <Image
-            src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d"
-            alt="EICAD Vision"
-            fill
-            sizes="100vw"
-            className={`js-hero-img ${styles.heroImage}`}
-            priority
-          />
-          <div className={styles.imageOverlay} />
         </div>
       </section>
 
-      {/* ─── STATS ─────────────────────────────────────── */}
-      <section className={`js-stats-section ${styles.statsSection}`}>
+      <div className={styles.wide}>
+        <div className={styles.wideMedia}>
+          <Image
+            src="/ProjectsAssets/p5-penthous/cover.jpg"
+            alt="Penthouse interior designed by EICAD"
+            fill
+            preload
+            quality={80}
+            sizes="100vw"
+          />
+        </div>
+      </div>
+
+      {/* ─── Principles ─── */}
+      <section className={styles.principles} aria-labelledby="principles-title">
         <div className="container">
-          <div className={styles.statsGrid}>
-            {[
-              { val: 14, suf: "+", label: "Years of expertise", countUp: true },
-              { val: 4, suf: "", label: "Core services", countUp: true },
-              { val: 2, suf: "", label: "Tunisia & Canada", countUp: true },
-              { text: "Online", label: "Worldwide", countUp: false },
-            ].map((s, i) => (
-              <div key={i} className={styles.statBox}>
-                <h3 className={styles.statNum}>
-                  {"countUp" in s && s.countUp ? (
-                    <span>
-                      {s.val}
-                      {s.suf}
-                    </span>
-                  ) : (
-                    <span>{s.text}</span>
-                  )}
-                </h3>
-                <p className={styles.statLabel}>{s.label}</p>
-              </div>
+          <header className={styles.head}>
+            <span className="label">How we work</span>
+            <h2 id="principles-title" className={styles.h2}>
+              Three habits behind every project
+            </h2>
+          </header>
+          <div className={styles.principleGrid}>
+            {PRINCIPLES.map((p, i) => (
+              <article
+                key={p.title}
+                className={styles.principle}
+                data-reveal
+                style={{ ["--reveal-delay" as string]: `${i * 0.08}s` }}
+              >
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ─── PHILOSOPHY ────────────────────────────────── */}
-      <section className={`js-philo-section ${styles.philosophy}`}>
-        <div className="container">
-          <div className={styles.philosophySplit}>
-            <div className={`js-philo-left ${styles.philosophyLeft}`}>
-              <h2 className={`js-reveal-title ${styles.sectionTitle}`}>
-                Philosophy of<br />Light <em>&amp;</em> Space
-              </h2>
-            </div>
-            <div className={`js-philo-right ${styles.philosophyRight}`}>
-              <p className="js-philo-p">
-                Our architectural approach is rooted in the philosophy of balancing extreme comfort with modern minimalism. We merge cutting-edge innovation with timeless craftsmanship to create spaces that breathe, inspire, and endure.
-              </p>
-              <p className="js-philo-p">
-                Every structure tells a unique story, meticulously designed to serve as a functional masterpiece for generations to come.
-              </p>
-              <div className={`js-philo-p ${styles.philosophyLink}`}>
-                <Link href="/projects" className="btn btn-outline">
-                  View Our Projects
-                </Link>
-              </div>
-            </div>
+      {/* ─── Offices ─── */}
+      <section className={styles.offices} aria-labelledby="offices-title">
+        <div className={`container ${styles.officesGrid}`}>
+          <div>
+            <span className="label">Where we are</span>
+            <h2 id="offices-title" className={styles.h2}>
+              {COUNT_WORDS[studios.length] ?? studios.length} studio{studios.length === 1 ? "" : "s"}, projects worldwide
+            </h2>
           </div>
+          <ul className={styles.officeList}>
+            {offices.map((o, i) => (
+              <li key={`${o.city}-${o.country}`} data-reveal style={{ ["--reveal-delay" as string]: `${i * 0.06}s` }}>
+                <span className={styles.officeCity}>{o.city}</span>
+                <span className={styles.officeCountry}>{o.country}</span>
+                <p>{o.note}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* ─── PILLARS ───────────────────────────────────── */}
-      <section className={`js-pillars-section ${styles.pillars}`}>
-        <div className="container">
-          <h2 className={`js-pillar-title js-reveal-title ${styles.sectionTitle}`}>
-            The Core of <em>Our Work</em>
-          </h2>
-        </div>
-        <div className={styles.pillarsGrid}>
-          {pillars.map((p) => (
-            <div
-              key={p.num}
-              className={`js-pillar ${styles.pillar}`}
-              style={{ opacity: 0, transform: "translateY(50px)" }}
-            >
-              <div className={styles.pillarHeader}>
-                <span className={styles.pillarNum}>{p.num}</span>
-                <span className={styles.pillarIcon}>{p.icon}</span>
-              </div>
-              <h3>{p.title}</h3>
-              <p>{p.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ─── FAQ ────────────────────────────────────────── */}
       <FAQSection />
+
+      <ContactBand />
     </div>
   );
 }

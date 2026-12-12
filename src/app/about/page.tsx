@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import AboutClient from "./AboutClient";
 
 export const metadata: Metadata = {
-  title: "About Us | EICAD Group",
+  title: "Studio | EICAD Group",
   description:
-    "Discover the vision, mastery, and architectural philosophy of EICAD Group — where innovation meets timeless craft.",
+    "Meet EICAD Group: architects, interior designers and site managers in Tunis and Montréal who design and build as one team.",
 };
 
 export default function AboutPage() {

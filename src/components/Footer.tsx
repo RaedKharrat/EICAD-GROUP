@@ -1,88 +1,124 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import BrandTowers from './BrandTowers';
 import styles from './Footer.module.css';
-import { siteConfig } from '@/lib/siteConfig';
+import { SERVICE_LABELS } from '@/app/projects/project-data';
+import { formatPhone, getSiteSettings } from '@/lib/settingsApi';
 
-export default function Footer() {
+export default async function Footer() {
+  const year = new Date().getFullYear();
+  const { contact, studios, social, company } = await getSiteSettings();
+  const socials = [
+    { label: 'Instagram', url: social.instagram },
+    { label: 'LinkedIn', url: social.linkedin },
+    { label: 'Facebook', url: social.facebook },
+  ].filter((s) => s.url);
+
   return (
     <footer className={styles.footer}>
-      <div className={styles.container}>
-
-        {/* Top: Brand & Call to Action */}
-        <div className={styles.topSection}>
-          <div className={styles.brandInfo}>
-            <p className={styles.tagline}>
-              DESIGNING SPACES THAT INSPIRE.<br />
-              LUXURY ARCHITECTURE & INTERIOR DESIGN.
-            </p>
-          </div>
-
-          <div className={styles.actionArea}>
-            <span className={styles.actionText}>HAVE A VISION?</span>
-            <Link href="/contact" className={styles.contactBtn}>
-              LET'S TALK
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </Link>
-          </div>
+      <div className="container">
+        <div className={styles.top}>
+          <p className={styles.statement}>
+            Architecture, interiors, construction and renovation, handled by
+            one team from the first sketch to the keys.
+          </p>
+          <Link href="/contact" className="btn btn-accent">
+            Start a project
+          </Link>
         </div>
 
-        {/* Middle: Grid of Links */}
-        <div className={styles.middleSection}>
-          <div className={styles.column}>
-            <h3>SOCIAL</h3>
+        <div className={styles.grid}>
+          <nav className={styles.col} aria-labelledby="footer-explore">
+            <h2 id="footer-explore">Explore</h2>
             <ul>
-              <li><a href="https://www.instagram.com/eicad_group/" target="_blank" rel="noopener noreferrer" className={styles.linkHover}>Instagram</a></li>
-              <li><a href="#" className={styles.linkHover}>LinkedIn</a></li>
-              <li><a href="#" className={styles.linkHover}>Pinterest</a></li>
+              <li><Link href="/projects">Projects</Link></li>
+              <li><Link href="/#services">Services</Link></li>
+              <li><Link href="/about">Studio</Link></li>
+              <li><Link href="/contact">Contact</Link></li>
             </ul>
-          </div>
+          </nav>
 
-          <div className={styles.column}>
-            <h3>EXPLORE</h3>
+          <nav className={styles.col} aria-labelledby="footer-work">
+            <h2 id="footer-work">Our work</h2>
             <ul>
-              <li><Link href="/projects" className={styles.linkHover}>Projects Gallery</Link></li>
-              <li><Link href="/about" className={styles.linkHover}>About Us</Link></li>
-              <li><Link href="/journal" className={styles.linkHover}>Journal</Link></li>
-            </ul>
-          </div>
-
-          <div className={styles.column}>
-            <h3>CONTACT</h3>
-            <ul>
-              <li><a href={`mailto:${siteConfig.contact.email}`} className={styles.linkHover}>{siteConfig.contact.email}</a></li>
-              {siteConfig.contact.phones.map((phone, idx) => (
-                <li key={idx}><a href={`tel:+${phone.number}`} className={styles.linkHover}>{phone.label}</a></li>
+              {Object.entries(SERVICE_LABELS).map(([key, label]) => (
+                <li key={key}>
+                  <Link href={`/projects?service=${key}`}>{label}</Link>
+                </li>
               ))}
             </ul>
+          </nav>
+
+          <div className={`${styles.col} ${styles.wide}`}>
+            <h2>Talk to us</h2>
+            <ul>
+              {contact.phones.map((phone) => (
+                <li key={phone.number} className={styles.phone}>
+                  <span>{phone.label}</span>
+                  <a href={`tel:+${phone.number}`}>{formatPhone(phone.number)}</a>
+                </li>
+              ))}
+              <li>
+                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              </li>
+            </ul>
           </div>
 
-          <div className={styles.column}>
-            <h3>LOCATION</h3>
-            <p className={styles.locationText}>
-              TUNIS, TUNISIA<br />
-              MONTRÉAL, CANADA<br />
-              <span style={{ opacity: 0.65 }}>{siteConfig.locationsLine}</span>
-            </p>
+          <div className={`${styles.col} ${styles.wide}`}>
+            <h2>Studios</h2>
+            <ul>
+              {studios.map((s) => (
+                <li key={`${s.city}-${s.country}`}>
+                  {s.city}, {s.country}
+                </li>
+              ))}
+              <li>Remote projects worldwide</li>
+            </ul>
           </div>
         </div>
+      </div>
 
-        {/* Bottom: Giant Typography & Copyright */}
-        <div className={styles.bottomSection}>
-          <h1 className={styles.giantText}>
-            EICAD
-          </h1>
-
-          <div className={styles.bottomMeta}>
-            <p>&copy; {new Date().getFullYear()} EICAD GROUP. ALL RIGHTS RESERVED.</p>
-            <div className={styles.legalLinks}>
-              <Link href="/privacy" className={styles.linkHover}>PRIVACY POLICY</Link>
-              <Link href="/terms" className={styles.linkHover}>TERMS OF SERVICE</Link>
-            </div>
+      {/* The full logo, centred over one of the studio's façades */}
+      <div className={styles.markWrap}>
+        <Image
+          src="/ProjectsAssets/p2/detail-1.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          quality={70}
+          className={styles.markImg}
+        />
+        <div className={`container ${styles.markInner}`} data-reveal>
+          <BrandTowers className={styles.markTowers} gradientId="footer-gold" strokeWidth={2} />
+          <div className={styles.markRow} aria-hidden="true">
+            <span className={styles.markRule} />
+            <span className={styles.markWord}>EICAD</span>
+            <span className={styles.markRule} />
           </div>
+          <span className={styles.markGroup} aria-hidden="true">
+            Group
+          </span>
+          <p className={styles.markTagline}>
+            <span className="sr-only">EICAD Group: </span>{company.tagline}
+          </p>
         </div>
+      </div>
 
+      <div className="container">
+        <div className={styles.bottom}>
+          <p>© {year} {company.name}. Designed and built in Tunis.</p>
+          {socials.length > 0 && (
+            <ul className={styles.social} aria-label="Social media">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </footer>
   );

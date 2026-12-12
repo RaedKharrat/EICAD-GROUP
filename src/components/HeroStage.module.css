@@ -1,0 +1,323 @@
+/* Block edges across the photo, shared by the skyline and the transition */
+.stage {
+  --x1: 22%;
+  --x2: 53%;
+  --x3: 70%;
+}
+
+.art {
+  position: absolute;
+  inset: 0 0 0 42%;
+  overflow: hidden;
+}
+
+/* Just enough shade for the navigation over the sky */
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 150px;
+  background: linear-gradient(rgba(11, 19, 36, 0.72), transparent);
+  pointer-events: none;
+}
+
+/* Taller than its frame: it drifts down a little on scroll (HomeMotion) */
+.media {
+  position: absolute;
+  inset: -4% 0 0 1px; /* 1px in: its edge must not show beside the skyline panel */
+  isolation: isolate;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.waiting {
+  z-index: 0;
+}
+
+.shown {
+  z-index: 1;
+}
+
+/* The next photo grows over the last one: blocks 1, 2 and 4 from the ground,
+   the third from above, as the logo is drawn. --hero-* are registered in
+   globals.css so they can animate. */
+.rising {
+  z-index: 2;
+  clip-path: polygon(
+    0 100%,
+    0 var(--hero-a),
+    var(--x1) var(--hero-a),
+    var(--x1) var(--hero-b),
+    var(--x2) var(--hero-b),
+    var(--x2) 0,
+    var(--x3) 0,
+    var(--x3) var(--hero-c),
+    var(--x2) var(--hero-c),
+    var(--x2) 100%,
+    var(--x3) 100%,
+    var(--x3) var(--hero-d),
+    100% var(--hero-d),
+    100% 100%
+  );
+  animation:
+    riseA 1.25s var(--ease-in-out) both,
+    riseB 1.25s var(--ease-in-out) 0.12s both,
+    riseC 1.25s var(--ease-in-out) 0.26s both,
+    riseD 1.25s var(--ease-in-out) 0.38s both;
+}
+
+@keyframes riseA {
+  from { --hero-a: 100%; }
+  to { --hero-a: 0%; }
+}
+@keyframes riseB {
+  from { --hero-b: 100%; }
+  to { --hero-b: 0%; }
+}
+@keyframes riseC {
+  from { --hero-c: 0%; }
+  to { --hero-c: 100%; }
+}
+@keyframes riseD {
+  from { --hero-d: 100%; }
+  to { --hero-d: 0%; }
+}
+
+.img {
+  object-fit: cover;
+}
+
+/* Each photo settles as it arrives */
+.shown .img,
+.rising .img {
+  animation: settle 2.6s var(--ease-out) both;
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+/* ── Skyline ── */
+.blocks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.blocks span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.blocks span:nth-child(1) { left: 0; right: calc(100% - var(--x1)); --sky: 0.44; --at: 0.2s; }
+.blocks span:nth-child(2) { left: var(--x1); right: calc(100% - var(--x2)); --at: 0.32s; }
+.blocks span:nth-child(3) { left: var(--x2); right: calc(100% - var(--x3)); --at: 0.5s; }
+.blocks span:nth-child(4) { left: var(--x3); right: 0; --sky: 0.2; --at: 0.62s; }
+
+/* Gaps between the blocks */
+.blocks span + span {
+  border-left: clamp(4px, 0.6vw, 9px) solid var(--ink);
+}
+
+/* --sky is how much of the panel stays */
+.blocks span::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: var(--ink);
+  transform: scaleY(var(--sky, 0));
+  transform-origin: top;
+  animation: blockUp 1.35s var(--ease-in-out) var(--at) both;
+}
+
+/* The logo's third piece hangs, so this one comes down instead of up */
+.blocks span:nth-child(3)::after {
+  transform-origin: bottom;
+}
+
+@keyframes blockUp {
+  from {
+    transform: scaleY(1);
+  }
+}
+
+/* ── Project and timer ── */
+.pager {
+  position: absolute;
+  z-index: 3;
+  left: max(var(--gutter), calc((100% - 1320px) / 2 + var(--gutter)));
+  bottom: clamp(1rem, 3.2svh, 2rem);
+  width: min(33vw, 25rem);
+  animation: arrive 0.9s var(--ease-out) 1.35s both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+.project {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  transition: color 0.3s ease;
+}
+
+.project:hover {
+  color: var(--gold-2);
+}
+
+.project svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--gold);
+  transition: transform 0.4s var(--ease-out);
+}
+
+.project:hover svg {
+  transform: translateX(4px);
+}
+
+.swap {
+  min-width: 0;
+  animation: arrive 0.7s var(--ease-out) 0.25s both;
+}
+
+.name,
+.meta {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.meta {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Thin line, finger-sized target */
+.tick {
+  flex: 1;
+  height: 44px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tick > span {
+  display: block;
+  height: 2px;
+  background: rgba(243, 241, 236, 0.22);
+  transition: background-color 0.3s ease;
+}
+
+.tick:hover > span {
+  background: rgba(243, 241, 236, 0.6);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  animation: countdown 10s linear both;
+}
+
+@keyframes countdown {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.still .fill {
+  animation-play-state: paused;
+}
+
+.pause {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -13px; /* optical: lines the icon up with the arrow above */
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.pause:hover {
+  color: var(--stone);
+}
+
+.pause svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Everything waits for the loading screen, then starts as its logo leaves */
+:global(html:has([data-intro="playing"])) .img,
+:global(html:has([data-intro="playing"])) .blocks span::after,
+:global(html:has([data-intro="playing"])) .pager,
+:global(html:has([data-intro="playing"])) .swap,
+:global(html:has([data-intro="playing"])) .fill {
+  animation-play-state: paused;
+}
+
+@media (max-width: 900px) {
+  /* Wider low block, so the logo sits on plain navy */
+  .stage {
+    --x1: 38%;
+    --x2: 63%;
+    --x3: 76%;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+  .art {
+    position: relative;
+    inset: auto;
+    flex: 1 0 clamp(210px, 34svh, 620px); /* grows to fill taller screens */
+  }
+  .pager {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    padding: 1.1rem var(--gutter) 0;
+  }
+}
+
+/* No automatic changes for visitors who avoid motion; the lines still switch */
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    animation: none !important;
+  }
+  .pause {
+    display: none;
+  }
+}

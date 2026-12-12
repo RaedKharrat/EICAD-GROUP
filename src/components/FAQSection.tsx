@@ -1,65 +1,75 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import styles from './FAQSection.module.css';
 
-const faqs = [
+const FAQS = [
   {
-    question: "What is EICAD Group's design philosophy?",
-    answer: "Our philosophy is rooted in the belief that architecture should be a seamless blend of visionary aesthetics and functional permanence. We design spaces that not only look breathtaking but also enhance the daily lives of those who inhabit them."
+    q: 'Do you work on homes and commercial projects?',
+    a: 'Yes. We design and build private homes and apartments, and also clinics, offices, hotels and shops. The process is the same: understand how the space will be used, then design and build around it.',
   },
   {
-    question: "Do you handle both residential and commercial projects?",
-    answer: "Yes, our portfolio spans ultra-luxury residential homes, high-end commercial spaces, and cultural landmarks. Our diverse expertise allows us to bring a unique, sophisticated perspective to any scale of project."
+    q: 'Can you handle only part of a project?',
+    a: 'Yes. Some clients only need drawings for a permit, others an interior design or site supervision. Many start with one service and keep us for the rest.',
   },
   {
-    question: "How does the consultation process work?",
-    answer: "It begins with an initial dialogue to deeply understand your vision and lifestyle. From there, we move into conceptual sketches, 3D visualizations, and finally, meticulous architectural blueprints, ensuring you are involved at every step."
+    q: 'How does a project start?',
+    a: 'With a conversation, on site or online. We talk about your needs, budget and timing, then send a proposal with the scope, fees and schedule before any design work starts.',
   },
   {
-    question: "Are sustainable practices integrated into your designs?",
-    answer: "Absolutely. We view sustainability not as an option, but as a fundamental requirement. We utilize advanced materials, energy-efficient systems, and passive design strategies to create structures that respect the environment."
-  }
+    q: 'Do you take projects outside Tunisia and Canada?',
+    a: 'Yes. We have delivered projects in France, the UAE, Chad and Libya. Design work is done remotely, and we coordinate local contractors for the construction.',
+  },
+  {
+    q: 'How long does a typical project take?',
+    a: 'An interior renovation usually takes three to six months from first meeting to handover. A new house is closer to twelve to eighteen months, depending on permits and size. You get a schedule with the proposal.',
+  },
 ];
 
 export default function FAQSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const toggleFAQ = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
+  const [open, setOpen] = useState<number | null>(0);
+  const baseId = useId();
 
   return (
-    <section className={styles.faqSection}>
-      <div className="container">
-        <div className={styles.faqGrid}>
-          <div className={styles.faqHeader}>
-            <span className={styles.preTitle}>Inquiries</span>
-            <h2 className={styles.title}><span style={{ fontWeight: '600' }}>FREQUENTLY</span><br />ASKED<br /><span style={{ fontWeight: '600' }}>QUESTIONS</span></h2>
-          </div>
-          
-          <div className={styles.faqList}>
-            {faqs.map((faq, index) => {
-              const isOpen = openIndex === index;
-              return (
-                <div 
-                  key={index} 
-                  className={`${styles.faqItem} ${isOpen ? styles.open : ''}`}
-                  onClick={() => toggleFAQ(index)}
+    <section className={styles.section} aria-labelledby={`${baseId}-title`}>
+      <div className={`container ${styles.grid}`}>
+        <div>
+          <span className="label">Questions</span>
+          <h2 id={`${baseId}-title`} className={styles.title}>
+            What clients usually ask first
+          </h2>
+        </div>
+
+        <div className={styles.list}>
+          {FAQS.map((item, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={item.q} className={`${styles.item} ${isOpen ? styles.open : ''}`}>
+                <h3>
+                  <button
+                    type="button"
+                    id={`${baseId}-q${i}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`${baseId}-a${i}`}
+                    onClick={() => setOpen(isOpen ? null : i)}
+                  >
+                    {item.q}
+                    <span className={styles.icon} aria-hidden="true" />
+                  </button>
+                </h3>
+                <div
+                  id={`${baseId}-a${i}`}
+                  role="region"
+                  aria-labelledby={`${baseId}-q${i}`}
+                  className={styles.answer}
                 >
-                  <div className={styles.faqQuestionRow}>
-                    <h3 className={styles.question}>{faq.question}</h3>
-                    <div className={styles.iconWrapper}>
-                      <span className={styles.icon}>{isOpen ? '−' : '+'}</span>
-                    </div>
-                  </div>
-                  <div className={styles.faqAnswerWrapper}>
-                    <p className={styles.answer}>{faq.answer}</p>
+                  <div>
+                    <p>{item.a}</p>
                   </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

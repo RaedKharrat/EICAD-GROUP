@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { canOptimizeImage } from "@/lib/projectsApi";
 import styles from "./project-detail.module.css";
 
 type ProjectGalleryProps = {
@@ -9,131 +10,170 @@ type ProjectGalleryProps = {
   projectTitle: string;
 };
 
+/** Photo grid that adapts to how many photos there are, with a full-screen viewer. */
 export default function ProjectGallery({ images, projectTitle }: ProjectGalleryProps) {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const isOpen = active !== null;
+  const swipeX = useRef<number | null>(null);
+  const thumbs = useRef<HTMLDivElement>(null);
 
-  const isOpen = activeIndex !== null;
-
-  const close = useCallback(() => setActiveIndex(null), []);
-
-  const showPrev = useCallback(() => {
-    setActiveIndex((i) => (i === null ? null : (i - 1 + images.length) % images.length));
-  }, [images.length]);
-
-  const showNext = useCallback(() => {
-    setActiveIndex((i) => (i === null ? null : (i + 1) % images.length));
-  }, [images.length]);
+  const close = useCallback(() => setActive(null), []);
+  const prev = useCallback(
+    () => setActive((i) => (i === null ? null : (i - 1 + images.length) % images.length)),
+    [images.length],
+  );
+  const next = useCallback(
+    () => setActive((i) => (i === null ? null : (i + 1) % images.length)),
+    [images.length],
+  );
 
   useEffect(() => {
     if (!isOpen) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
-      if (e.key === "ArrowLeft") showPrev();
-      if (e.key === "ArrowRight") showNext();
+      if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") next();
     };
-
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKeyDown);
-
+    const lenis = window.__lenis;
+    lenis?.stop();
+    document.documentElement.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKeyDown);
+      lenis?.start();
+      document.documentElement.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
-  }, [isOpen, close, showPrev, showNext]);
+  }, [isOpen, close, prev, next]);
+
+  // Keep the current thumbnail in view
+  useEffect(() => {
+    if (active === null) return;
+    thumbs.current
+      ?.querySelector<HTMLElement>(`[data-index="${active}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }, [active]);
+
+  const count = images.length;
+  const layout = count <= 2 ? "two" : count === 3 ? "three" : count === 4 ? "four" : "many";
 
   return (
     <>
-      <div className={styles.galleryGrid}>
-        {images.map((image, index) => (
+      <div className={styles.galleryGrid} data-layout={layout}>
+        {images.map((src, i) => (
           <button
-            key={image}
+            key={src}
             type="button"
             className={styles.galleryItem}
-            onClick={() => setActiveIndex(index)}
-            aria-label={`View ${projectTitle} image ${index + 1} full size`}
+            onClick={() => setActive(i)}
+            aria-label={`View photo ${i + 1} of ${count} full screen`}
+            data-reveal="wipe"
+            style={{ ["--reveal-delay" as string]: `${(i % 3) * 0.08}s` }}
           >
             <Image
-              src={image}
-              alt={`${projectTitle} detail ${index + 1}`}
+              src={src}
+              alt={`${projectTitle}, photo ${i + 1}`}
               fill
-              className={styles.galleryImage}
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 48vw, 33vw"
+              quality={70}
+              sizes={i === 0 ? "(max-width: 800px) 100vw, 66vw" : "(max-width: 800px) 50vw, 33vw"}
+              unoptimized={!canOptimizeImage(src)}
+              className={styles.galleryImg}
             />
-            <span className={styles.galleryExpandHint} aria-hidden="true">
+            <span className={styles.galleryZoom} aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
               </svg>
-              Enlarge
             </span>
           </button>
         ))}
       </div>
 
-      {isOpen && activeIndex !== null && (
+      {isOpen && active !== null && (
         <div
           className={styles.lightbox}
           role="dialog"
           aria-modal="true"
-          aria-label={`${projectTitle} image viewer`}
-          onClick={close}
+          aria-label={`${projectTitle}, photo ${active + 1} of ${count}`}
         >
-          <div className={styles.lightboxInner} onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className={styles.lightboxClose}
-              onClick={close}
-              aria-label="Close image viewer"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
+          <div className={styles.lightboxTop}>
+            <span>
+              {projectTitle}
+              <span className={styles.lightboxCount}>
+                {String(active + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+              </span>
+            </span>
+            <button type="button" className={styles.lightboxClose} onClick={close} aria-label="Close" autoFocus>
+              Close
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
               </svg>
             </button>
+          </div>
 
-            {images.length > 1 && (
+          <div
+            className={styles.lightboxStage}
+            onClick={(e) => e.target === e.currentTarget && close()}
+            onPointerDown={(e) => (swipeX.current = e.clientX)}
+            onPointerUp={(e) => {
+              if (swipeX.current === null) return;
+              const dx = e.clientX - swipeX.current;
+              swipeX.current = null;
+              if (Math.abs(dx) > 50) (dx > 0 ? prev : next)();
+            }}
+          >
+            <div className={styles.lightboxFrame}>
+              <Image
+                key={images[active]}
+                src={images[active]}
+                alt={`${projectTitle}, photo ${active + 1}`}
+                fill
+                sizes="100vw"
+                quality={80}
+                unoptimized={!canOptimizeImage(images[active])}
+                className={styles.lightboxImg}
+                draggable={false}
+              />
+            </div>
+
+            {count > 1 && (
               <>
-                <button
-                  type="button"
-                  className={`${styles.lightboxNav} ${styles.lightboxNavPrev}`}
-                  onClick={showPrev}
-                  aria-label="Previous image"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <polyline points="15 18 9 12 15 6" />
+                <button type="button" className={`${styles.lightboxNav} ${styles.lightboxPrev}`} onClick={prev} aria-label="Previous photo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6" />
                   </svg>
                 </button>
-                <button
-                  type="button"
-                  className={`${styles.lightboxNav} ${styles.lightboxNavNext}`}
-                  onClick={showNext}
-                  aria-label="Next image"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <polyline points="9 18 15 12 9 6" />
+                <button type="button" className={`${styles.lightboxNav} ${styles.lightboxNext}`} onClick={next} aria-label="Next photo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d="M9 18l6-6-6-6" />
                   </svg>
                 </button>
               </>
             )}
-
-            <div className={styles.lightboxImageWrap}>
-              <Image
-                src={images[activeIndex]}
-                alt={`${projectTitle} detail ${activeIndex + 1}`}
-                fill
-                className={styles.lightboxImage}
-                sizes="100vw"
-                priority
-              />
-            </div>
-
-            <p className={styles.lightboxCaption}>
-              <span>{projectTitle}</span>
-              <span className={styles.lightboxCounter}>
-                {activeIndex + 1} / {images.length}
-              </span>
-            </p>
           </div>
+
+          {count > 1 && (
+            <div className={styles.lightboxThumbs} ref={thumbs}>
+              {images.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  data-index={i}
+                  className={`${styles.thumb} ${i === active ? styles.thumbOn : ""}`}
+                  onClick={() => setActive(i)}
+                  aria-label={`Photo ${i + 1}`}
+                  aria-current={i === active ? "true" : undefined}
+                >
+                  <Image
+                    src={src}
+                    alt=""
+                    fill
+                    sizes="96px"
+                    quality={70}
+                    unoptimized={!canOptimizeImage(src)}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </>

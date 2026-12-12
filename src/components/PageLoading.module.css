@@ -1,0 +1,34 @@
+.wrap {
+  min-height: 100svh;
+  background: var(--navy);
+}
+
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1100;
+  height: 2px;
+  background: var(--gold);
+  transform-origin: left;
+  animation: load 1.6s var(--ease-in-out) infinite;
+}
+
+@keyframes load {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  50% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  50.01% {
+    transform-origin: right;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}

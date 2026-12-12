@@ -1,198 +1,75 @@
-"use client";
-
-import { useRef, useState } from "react";
-import Image from "next/image";
+import { getSiteSettings, formatPhone, whatsappNumbers } from "@/lib/settingsApi";
+import { getDynamicProjectBySlug } from "@/lib/projectsApi";
+import ContactForm from "./ContactForm";
 import styles from "./contact.module.css";
-import { siteConfig } from "@/lib/siteConfig";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(ScrollTrigger);
+export const dynamic = "force-dynamic";
 
-export default function ContactPage() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+type Props = { searchParams: Promise<{ project?: string }> };
 
-  useGSAP(() => {
-    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-    // Hero Text
-    tl.from(".gsap-hero-text", {
-      y: 40,
-      opacity: 0,
-      duration: 1.2,
-      stagger: 0.15,
-      ease: "power4.out"
-    });
-
-    // Hero Image Initial Fade
-    tl.from(`.${styles.heroImageWrapper}`, {
-      opacity: 0,
-      duration: 1.5,
-      scale: 1.05
-    }, "-=0.6");
-
-    // Form Elements & Info Rows ScrollTrigger
-    gsap.from(".gsap-contact-item", {
-      y: 30,
-      opacity: 0,
-      duration: 1,
-      stagger: 0.1,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: `.${styles.contactSplitSection}`,
-        start: "top 80%",
-      }
-    });
-
-  }, { scope: containerRef });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simple feedback animation
-    gsap.to(".gsap-submit-btn", {
-      opacity: 0.5,
-      duration: 0.2,
-      yoyo: true,
-      repeat: 3,
-      onComplete: () => {
-        setTimeout(() => {
-          setIsSubmitting(false);
-          alert("Thank you! Your inquiry has been sent.");
-        }, 800);
-      }
-    });
-  };
+export default async function ContactPage({ searchParams }: Props) {
+  const { project: slug } = await searchParams;
+  const [settings, project] = await Promise.all([
+    getSiteSettings(),
+    slug && /^[a-z0-9-]{1,160}$/.test(slug) ? getDynamicProjectBySlug(slug) : Promise.resolve(null),
+  ]);
+  const { contact, studios } = settings;
 
   return (
-    <div className={styles.main} ref={containerRef}>
-      
-      {/* ── Immersive Clean Hero (Matches /about) ── */}
-      <section className={styles.hero}>
+    <div className={styles.page}>
+      <section className={styles.intro}>
         <div className="container">
-          <div className={styles.heroText}>
-            <span className={`${styles.preTitle} gsap-hero-text`}>Contact EICAD</span>
-            <h1 className={`${styles.mainTitle} gsap-hero-text`}>
-              <span style={{ fontWeight: '600' }}>LET'S</span><br/>
-              CONNECT
-            </h1>
-            <p className={`${styles.heroDesc} gsap-hero-text`}>
-              Whether you are looking to build a luxury residence, design a commercial space, 
-              or need expert architectural consultation, our team is ready to assist you.
-            </p>
-          </div>
+          <span className={`label ${styles.introLabel}`}>Contact</span>
+          <h1 className={styles.title}>
+            <span className={styles.line}><span>Tell us about</span></span>
+            <span className={styles.line}><span>your project</span></span>
+          </h1>
+          <p className={styles.lead}>
+            A few lines are enough to start: what you want to build or change,
+            where, and roughly when. {contact.responseTime}
+          </p>
         </div>
-        <div className={styles.heroImageWrapper}>
-          <Image 
-            src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d" 
-            alt="EICAD Contact Architecture" 
-            fill
-            sizes="100vw"
-            className={styles.heroImage}
-            priority
+      </section>
+
+      <section className={styles.body}>
+        <div className={`container ${styles.grid}`}>
+          <ContactForm
+            email={contact.email}
+            whatsapp={whatsappNumbers(settings)[0]?.number ?? null}
+            responseTime={contact.responseTime}
+            project={project && !project.comingSoon ? { slug: project.slug, title: project.title } : null}
           />
-          <div className={styles.imageOverlay} />
-        </div>
-      </section>
 
-      {/* ── Elegant Split Form & Info (Matches /about Philosophy) ── */}
-      <section className={styles.contactSplitSection}>
-        <div className="container">
-          <div className={styles.contactSplit}>
-            
-            {/* Left: Form */}
-            <div className={styles.contactLeft}>
-              <h2 className={`${styles.sectionTitle} gsap-contact-item`}>Send Us a<br/>Message</h2>
-              
-              <form className={styles.formGrid} onSubmit={handleSubmit}>
-                <div className={styles.inputRow}>
-                  <div className={`${styles.formItem} gsap-contact-item`}>
-                    <input type="text" id="firstName" required placeholder=" " />
-                    <label htmlFor="firstName">First Name</label>
-                  </div>
-                  <div className={`${styles.formItem} gsap-contact-item`}>
-                    <input type="text" id="lastName" required placeholder=" " />
-                    <label htmlFor="lastName">Last Name</label>
-                  </div>
-                </div>
-
-                <div className={`${styles.formItem} gsap-contact-item`}>
-                  <input type="email" id="email" required placeholder=" " />
-                  <label htmlFor="email">Email Address</label>
-                </div>
-
-                <div className={`${styles.formItem} gsap-contact-item`}>
-                  <select id="service" required defaultValue="">
-                    <option value="" disabled>Select a service</option>
-                    <option value="architecture">Architecture</option>
-                    <option value="construction">Construction</option>
-                    <option value="interior">Interior Design</option>
-                    <option value="renovation">Renovation</option>
-                    <option value="consulting">Online Consulting</option>
-                  </select>
-                  <label htmlFor="service">Service Needed</label>
-                </div>
-
-                <div className={`${styles.formItem} gsap-contact-item`}>
-                  <textarea id="message" rows={4} required placeholder=" "></textarea>
-                  <label htmlFor="message">Project Details</label>
-                </div>
-
-                <button 
-                  type="submit" 
-                  className={`${styles.submitBtn} gsap-submit-btn gsap-contact-item`}
-                  disabled={isSubmitting}
-                >
-                  <span className={styles.btnText}>{isSubmitting ? "SENDING..." : "SUBMIT INQUIRY"}</span>
-                  {!isSubmitting && (
-                    <svg className={styles.btnIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                  )}
-                </button>
-              </form>
-            </div>
-
-            {/* Right: Info */}
-            <div className={styles.contactRight}>
-              <div className={styles.infoList}>
-                <div className={`${styles.infoRow} gsap-contact-item`}>
-                  <h3>LOCATION</h3>
-                  <p>
-                    TUNIS, TUNISIA<br />
-                    MONTRÉAL, CANADA<br />
-                    <span style={{ opacity: 0.65 }}>{siteConfig.locationsLine}</span>
-                  </p>
-                </div>
-
-                <div className={`${styles.infoRow} gsap-contact-item`}>
-                  <h3>CONTACT</h3>
-                  <p>
-                    <a href={`mailto:${siteConfig.contact.email}`} className={styles.linkHover}>{siteConfig.contact.email}</a><br/>
-                    {siteConfig.contact.phones.map((phone, idx) => (
-                      <span key={idx}>
-                        <a href={`tel:+${phone.number}`} className={styles.linkHover}>{phone.label}</a>
-                        <br/>
-                      </span>
-                    ))}
-                  </p>
-                </div>
-
-                <div className={`${styles.infoRow} gsap-contact-item`}>
-                  <h3>HOURS</h3>
-                  <p>MON - FRI: 9:00 AM - 6:00 PM<br/>SAT & SUN: CLOSED</p>
-                </div>
+          <aside className={styles.aside} aria-label="Direct contact">
+            <dl>
+              <div>
+                <dt>Email</dt>
+                <dd>
+                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                </dd>
               </div>
-            </div>
-
-          </div>
+              {contact.phones.map((p) => (
+                <div key={p.number}>
+                  <dt>{p.label}</dt>
+                  <dd>
+                    <a href={`tel:+${p.number}`}>{formatPhone(p.number)}</a>
+                  </dd>
+                </div>
+              ))}
+              {contact.hours && (
+                <div>
+                  <dt>Hours</dt>
+                  <dd>{contact.hours}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Studios</dt>
+                <dd>{studios.map((s) => `${s.city}, ${s.country}`).join(" and ")}</dd>
+              </div>
+            </dl>
+          </aside>
         </div>
       </section>
-
     </div>
   );
 }

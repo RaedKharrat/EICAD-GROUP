@@ -3,15 +3,23 @@ import styles from './not-found.module.css';
 
 export default function NotFound() {
   return (
-    <div className={styles.notFoundContainer}>
-      <div className={styles.content}>
-        <h1>404</h1>
-        <h2>Space Not Found</h2>
-        <p>The architectural space you are looking for does not exist or has been moved.</p>
-        <Link href="/" className="btn btn-accent">
-          Return to Homepage
-        </Link>
+    <section className={styles.wrap}>
+      <div className="container">
+        <span className="label">Error 404</span>
+        <h1 className={styles.title}>This page doesn&apos;t exist</h1>
+        <p className={styles.text}>
+          The link may be old or mistyped. Our projects and contact details are
+          one click away.
+        </p>
+        <div className={styles.actions}>
+          <Link href="/projects" className="btn btn-accent">
+            See our projects
+          </Link>
+          <Link href="/" className="btn btn-outline">
+            Go to the home page
+          </Link>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

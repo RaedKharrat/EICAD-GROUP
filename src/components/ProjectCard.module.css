@@ -1,0 +1,153 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--stone);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--slate);
+}
+
+.img {
+  object-fit: cover;
+  transform: scale(1.001);
+  transition: transform 1.2s var(--ease-out), filter 0.6s ease;
+  will-change: transform;
+}
+
+.card:hover .img {
+  transform: scale(1.045);
+}
+
+.blurred {
+  filter: blur(10px) brightness(0.55);
+  transform: scale(1.08);
+}
+
+.card.muted:hover .img {
+  transform: scale(1.08);
+}
+
+.soon {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  padding: 0.45rem 0.8rem;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.info {
+  padding-top: 1.25rem;
+  border-top: 1px solid transparent;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  transition: color 0.3s ease;
+}
+
+.card:hover .title {
+  color: var(--gold);
+}
+
+.arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  color: var(--stone);
+  transition: background-color 0.35s var(--ease-out), border-color 0.35s ease,
+    color 0.35s ease;
+}
+
+.arrow svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.card:hover .arrow {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.card:hover .arrow svg {
+  transform: translate(2px, -2px);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--faint);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  background: var(--faint);
+}
+
+.dot_terminer {
+  background: #7fc8a9;
+}
+
+.dot_encours {
+  background: var(--gold);
+}
+
+.dot_en_etude {
+  background: #8fb3e0;
+}
+
+.area {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  cursor: default;
+}
+
+.card:focus-visible {
+  outline: none;
+}
+
+.card:focus-visible .media {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}

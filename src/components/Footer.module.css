@@ -1,225 +1,271 @@
 .footer {
-  background-color: var(--footer-bg); /* Inherits new deep blue */
-  color: var(--text-main);
-  padding: 8rem 0 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  font-family: var(--font-inter), sans-serif;
+  position: relative;
+  background: var(--ink);
+  border-top: 1px solid var(--line);
+  padding-top: clamp(2.75rem, 6vw, 5rem);
   overflow: hidden;
-  position: relative;
 }
 
-.container {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 4rem;
-}
-
-/* ── Top Section ────────────────────────────────────────── */
-.topSection {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding-bottom: 4rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.tagline {
-  font-family: var(--font-outfit), sans-serif;
-  font-size: 1.5rem;
-  font-weight: 300;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
-  color: #a0aec0;
-}
-
-.actionArea {
-  text-align: right;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1rem;
-}
-
-.actionText {
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  color: #a0aec0;
-  text-transform: uppercase;
-}
-
-.contactBtn {
+/* One sentence and the next step, side by side */
+.top {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  font-family: var(--font-outfit), sans-serif;
-  font-size: 2.5rem;
+  justify-content: space-between;
+  gap: 1.75rem 3rem;
+  padding-bottom: clamp(2rem, 4vw, 3.25rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.top :global(.btn) {
+  flex: none;
+}
+
+.statement {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
   font-weight: 300;
-  color: #fff;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid transparent;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  max-width: 36ch;
+  text-wrap: pretty;
 }
 
-.contactBtn svg {
-  width: 32px;
-  height: 32px;
-  transition: transform 0.3s ease;
-}
-
-.contactBtn:hover {
-  opacity: 0.8;
-}
-
-.contactBtn:hover svg {
-  transform: translateX(8px) translateY(-8px);
-}
-
-/* ── Middle Section ─────────────────────────────────────── */
-.middleSection {
+.grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4rem;
-  padding: 6rem 0;
-}
-
-.column h3 {
-  font-family: var(--font-outfit), sans-serif;
-  font-size: 0.9rem;
-  letter-spacing: 0.05em;
-  font-weight: 500;
-  color: #fff;
-  margin-bottom: 2rem;
-  opacity: 0.5;
-}
-
-.column ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.column li, .locationText {
-  font-size: 1.1rem;
-  font-weight: 300;
-  color: #d1d5db;
-  line-height: 1.6;
-}
-
-.linkHover {
-  position: relative;
-  display: inline-block;
-  color: #d1d5db;
-  transition: color 0.3s ease;
-}
-
-.linkHover::after {
-  content: '';
-  position: absolute;
-  width: 100%;
-  transform: scaleX(0);
-  height: 1px;
-  bottom: -2px;
-  left: 0;
-  background-color: #fff;
-  transform-origin: bottom right;
-  transition: transform 0.4s cubic-bezier(0.86, 0, 0.07, 1);
-}
-
-.linkHover:hover {
-  color: #fff;
-}
-
-.linkHover:hover::after {
-  transform: scaleX(1);
-  transform-origin: bottom left;
-}
-
-/* ── Bottom Section ─────────────────────────────────────── */
-.bottomSection {
-  padding-bottom: 2rem;
-  display: flex;
-  flex-direction: column;
-}
-
-.giantText {
-  font-family: var(--font-asimovian), sans-serif;
-  font-size: 24vw;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.75;
-  color: transparent;
-  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.15);
-  text-align: center;
-  margin: 0 0 4rem 0;
-  user-select: none;
-  white-space: nowrap;
-  transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1);
-  cursor: default;
-}
-
-.giantText:hover {
-  color: var(--accent);
-  -webkit-text-stroke: 2px var(--accent);
-  text-shadow: 0 0 60px rgba(203, 164, 101, 0.3);
-  transform: scale(1.02);
-}
-
-.bottomMeta {
-  display: flex;
+  /* Each column as wide as its content, so emails and numbers never break */
+  grid-template-columns: repeat(4, auto);
   justify-content: space-between;
-  align-items: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding-top: 2rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.05em;
-  color: #6b7280;
-  text-transform: uppercase;
+  gap: 2rem clamp(1.25rem, 3vw, 3rem);
+  padding-top: clamp(2rem, 4vw, 3.25rem);
 }
 
-.legalLinks {
+.col h2 {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--gold);
+  margin-bottom: 0.9rem;
+}
+
+.col ul {
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Text rows and links share one height, so the columns line up */
+.col li {
+  padding: 0.25rem 0;
+}
+
+.col a,
+.social a {
+  color: var(--stone);
+  background: linear-gradient(var(--gold), var(--gold)) left bottom / 0% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.4s var(--ease-out), color 0.25s ease;
+  overflow-wrap: anywhere;
+}
+
+.col a:hover,
+.social a:hover {
+  color: var(--gold);
+  background-size: 100% 1px;
+}
+
+.phone {
+  display: grid;
+  grid-template-columns: 4.25rem auto;
+  justify-content: start;
+}
+
+.phone a {
+  margin-bottom: -2px; /* the underline's room, so rows match the other columns */
+  white-space: nowrap;
+}
+
+/* Logo band: the full brand mark, centred over a darkened façade */
+.markWrap {
+  position: relative;
+  margin-top: clamp(2.25rem, 5vw, 4rem);
+  border-top: 1px solid rgba(203, 164, 101, 0.22);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.markImg {
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0.42;
+  filter: saturate(0.55) brightness(0.8);
+  transform: scale(1.05);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 1.8s var(--ease-out);
+}
+
+/* Navy wash, deepest at the edges so the logo sits in a soft pool of light */
+.markWrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(11, 19, 36, 0.45), rgba(11, 19, 36, 0.9) 100%);
+  pointer-events: none;
+}
+
+.markWrap:hover .markImg {
+  opacity: 0.55;
+  transform: scale(1);
+}
+
+.markInner {
+  position: relative;
+  z-index: 1;
   display: flex;
-  gap: 2rem;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
+  padding-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
+  text-align: center;
 }
 
-/* ── Responsive ─────────────────────────────────────────── */
-@media (max-width: 1024px) {
-  .topSection {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 3rem;
-  }
-  
-  .actionArea {
-    align-items: flex-start;
-    text-align: left;
-  }
-  
-  .middleSection {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.markTowers {
+  width: clamp(56px, 6vw, 78px);
+  height: auto;
 }
 
-@media (max-width: 768px) {
-  .container {
-    padding: 0 2rem;
+.markRow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  width: min(100%, 620px);
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+}
+
+.markRule {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(203, 164, 101, 0.8));
+}
+
+.markRule:last-child {
+  background: linear-gradient(to left, transparent, rgba(203, 164, 101, 0.8));
+}
+
+.markWord {
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: clamp(2.75rem, 6vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  margin-right: -0.08em;
+  color: #d9b77c;
+}
+
+.markGroup {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(0.75rem, 1.2vw, 0.875rem);
+  text-transform: uppercase;
+  letter-spacing: 0.6em;
+  margin-right: -0.6em;
+  color: rgba(243, 241, 236, 0.8);
+}
+
+.markTagline {
+  margin-top: clamp(1.1rem, 2vw, 1.5rem);
+  padding-top: clamp(0.9rem, 1.8vw, 1.25rem);
+  border-top: 1px solid rgba(203, 164, 101, 0.25);
+  font-size: clamp(0.6875rem, 1vw, 0.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+  color: rgba(203, 164, 101, 0.9);
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  flex-wrap: wrap;
+  min-height: 92px;
+  /* Leave room for the floating WhatsApp button */
+  padding: 1.25rem 80px 1.25rem 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  list-style: none;
+}
+
+@media (max-width: 760px) {
+  .top {
+    padding-bottom: 1.75rem;
   }
-  
-  .middleSection {
-    grid-template-columns: 1fr;
-    gap: 3rem;
+
+  /* The contact section right above already ends with this action */
+  .top :global(.btn) {
+    display: none;
   }
-  
-  .bottomMeta {
+
+  /* Short lists pair up; contact and studios get the full width */
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: normal;
+    gap: 1.75rem 1.25rem;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Comfortable to tap */
+  .col a,
+  .social a {
+    display: inline-block;
+    padding: 0.4rem 0;
+  }
+
+  .col ul {
+    gap: 0;
+  }
+
+  .col li {
+    padding: 0.1rem 0;
+  }
+
+  .phone {
+    align-items: center;
+  }
+
+  .phone a {
+    margin-bottom: 0;
+  }
+
+  .markInner {
+    padding-top: 1.75rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .markTowers {
+    width: 44px;
+  }
+
+  .bottom {
     flex-direction: column;
-    gap: 1.5rem;
     align-items: flex-start;
-  }
-  
-  .giantText {
-    font-size: 28vw;
-    margin-bottom: 3rem;
+    justify-content: center;
   }
 }

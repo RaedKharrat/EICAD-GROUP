@@ -1,0 +1,349 @@
+.art {
+  /* Block edges, as in the logo: low, tall, hanging, medium */
+  --x1: 22%;
+  --x2: 53%;
+  --x3: 70%;
+  position: absolute;
+  inset: 0 0 0 42%;
+  overflow: hidden;
+}
+
+/* Taller than its frame: it drifts down a little on scroll (HomeMotion) */
+.media {
+  position: absolute;
+  inset: -4% 0 0 2px; /* 2px keeps a sub-pixel sliver from showing beside the first block */
+  will-change: transform;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.img {
+  object-fit: cover;
+  object-position: 45% 50%;
+}
+
+.waiting {
+  opacity: 0;
+}
+
+.under {
+  z-index: 1;
+}
+
+.first,
+.rising {
+  z-index: 2;
+}
+
+.first .img {
+  animation: settle 2.4s var(--ease-out) both;
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.1);
+  }
+}
+
+/* ── Changing project: the new photo rises over the old one, block by block.
+   --wipe-a..d (registered in globals.css) are each block's moving edge;
+   the third block comes down from the top, like the logo's hanging piece. */
+.rising {
+  clip-path: polygon(
+    0 100%,
+    0 var(--wipe-a),
+    var(--x1) var(--wipe-a),
+    var(--x1) var(--wipe-b),
+    var(--x2) var(--wipe-b),
+    var(--x2) 100%,
+    var(--x2) 0,
+    var(--x3) 0,
+    var(--x3) var(--wipe-c),
+    var(--x2) var(--wipe-c),
+    var(--x2) 100%,
+    var(--x3) 100%,
+    var(--x3) var(--wipe-d),
+    100% var(--wipe-d),
+    100% 100%
+  );
+  animation:
+    wipeA 1.15s var(--ease-in-out) both,
+    wipeB 1.25s var(--ease-in-out) 0.12s both,
+    wipeC 1.15s var(--ease-in-out) 0.26s both,
+    wipeD 1.15s var(--ease-in-out) 0.38s both;
+}
+
+.rising .img {
+  animation: settleIn 2.6s var(--ease-out) both;
+}
+
+@keyframes settleIn {
+  from {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes wipeA {
+  from {
+    --wipe-a: 100%;
+  }
+}
+
+@keyframes wipeB {
+  from {
+    --wipe-b: 100%;
+  }
+}
+
+@keyframes wipeC {
+  from {
+    --wipe-c: 0%;
+  }
+}
+
+@keyframes wipeD {
+  from {
+    --wipe-d: 100%;
+  }
+}
+
+/* Just enough shade for the navigation over the sky */
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 150px;
+  background: linear-gradient(rgba(11, 19, 36, 0.72), transparent);
+  pointer-events: none;
+}
+
+/* ── The skyline ── */
+.blocks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.blocks span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--l);
+  right: calc(100% - var(--r));
+}
+
+.blocks span:nth-child(1) {
+  --l: 0%;
+  --r: var(--x1);
+  --sky: 0.44;
+  --at: 0.2s;
+}
+
+.blocks span:nth-child(2) {
+  --l: var(--x1);
+  --r: var(--x2);
+  --at: 0.32s;
+}
+
+/* The logo's third piece hangs, so this one comes down instead of up */
+.blocks span:nth-child(3) {
+  --l: var(--x2);
+  --r: var(--x3);
+  --at: 0.5s;
+}
+
+.blocks span:nth-child(4) {
+  --l: var(--x3);
+  --r: 100%;
+  --sky: 0.2;
+  --at: 0.62s;
+}
+
+/* Gaps between the blocks */
+.blocks span + span {
+  border-left: clamp(5px, 0.6vw, 9px) solid var(--ink);
+}
+
+/* The panel masking each block on arrival; --sky is how much of it stays */
+.blocks span::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: var(--ink);
+  transform: scaleY(var(--sky, 0));
+  transform-origin: top;
+  animation: blockUp 1.35s var(--ease-in-out) var(--at) both;
+}
+
+.blocks span:nth-child(3)::after {
+  transform-origin: bottom;
+}
+
+@keyframes blockUp {
+  from {
+    transform: scaleY(1);
+  }
+}
+
+/* ── Project name and timeline ── */
+.caption {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 20rem);
+  padding: 0.95rem 1.25rem 0.6rem;
+  background: var(--ink);
+  animation: rise 0.8s var(--ease-out) 1.6s both;
+}
+
+.project {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 0.4rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  animation: nameIn 0.7s ease both;
+  transition: color 0.3s ease;
+}
+
+@keyframes nameIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.project:hover {
+  color: var(--gold-2);
+}
+
+.project svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--gold);
+  transition: transform 0.4s var(--ease-out);
+}
+
+.project:hover svg {
+  transform: translateX(4px);
+}
+
+.meta {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Thin lines, comfortable targets */
+.timeline button {
+  flex: 1;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.track {
+  display: block;
+  height: 2px;
+  background: var(--line-strong);
+  transition: background-color 0.3s ease;
+}
+
+.timeline button:hover .track {
+  background: var(--muted);
+}
+
+/* This animation is the 10-second clock */
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  animation: fill 10s linear both;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.paused .fill {
+  animation-play-state: paused;
+}
+
+.timeline .toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  margin-right: -7px;
+  transition: color 0.3s ease;
+}
+
+.toggle:hover {
+  color: var(--stone);
+}
+
+.toggle svg {
+  width: 13px;
+  height: 13px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+/* Everything waits for the loading screen, then starts as its logo leaves */
+:global(html:has([data-intro="playing"])) .img,
+:global(html:has([data-intro="playing"])) .blocks span::after,
+:global(html:has([data-intro="playing"])) .caption,
+:global(html:has([data-intro="playing"])) .fill {
+  animation-play-state: paused;
+}
+
+@media (max-width: 900px) {
+  .art {
+    /* Wider low block, so the logo sits on plain navy */
+    --x1: 38%;
+    --x2: 63%;
+    --x3: 76%;
+    order: -1;
+    position: relative;
+    inset: auto;
+    flex: 1 0 clamp(280px, 44svh, 560px);
+  }
+  .caption {
+    width: min(78%, 20rem);
+  }
+}
+
+/* No clock: the visitor changes projects with the timeline */
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    animation: none !important;
+  }
+  .toggle {
+    display: none !important;
+  }
+}

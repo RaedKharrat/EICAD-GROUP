@@ -1,0 +1,169 @@
+.list {
+  position: relative;
+  border-top: 1px solid var(--line-strong);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) auto;
+  gap: 1rem 2.5rem;
+  align-items: start;
+  padding: 2.25rem 0;
+  border-bottom: 1px solid var(--line);
+  transition: color 0.3s ease;
+}
+
+/* A gold rule draws across the active row */
+.row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.rowActive::before {
+  transform: scaleX(1);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  transition: color 0.3s ease, transform 0.5s var(--ease-out);
+}
+
+.rowActive .title {
+  color: var(--gold);
+  transform: translateX(6px);
+}
+
+.body p {
+  color: var(--muted);
+  max-width: 46ch;
+}
+
+.scope {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.scope li {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  padding-top: 0.6rem;
+  transition: color 0.3s ease;
+}
+
+.more svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.rowActive .more {
+  color: var(--stone);
+}
+
+.rowActive .more svg {
+  transform: translateX(4px);
+}
+
+/* ─── Cursor preview (mouse devices only) ─── */
+.preview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 260px;
+  aspect-ratio: 4 / 5;
+  /* Sits beside the cursor, not on top of the text being read */
+  margin: -170px 0 0 36px;
+  pointer-events: none;
+  opacity: 0;
+  /* GSAP owns `transform` (x/y); the size pop uses the separate `scale` property */
+  transition: opacity 0.35s ease, scale 0.5s var(--ease-out);
+  scale: 0.88;
+  will-change: transform;
+}
+
+.previewOn {
+  opacity: 1;
+  scale: 1;
+}
+
+.previewImg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.6s var(--ease-in-out);
+}
+
+.previewImg img {
+  object-fit: cover;
+}
+
+.previewImgOn {
+  clip-path: inset(0 0 0 0);
+  z-index: 1;
+}
+
+/* ─── Touch: photo inside the row ─── */
+.inlineImg {
+  position: relative;
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.inlineImg img {
+  object-fit: cover;
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: 1fr;
+    padding: 1.75rem 0;
+  }
+  .more {
+    padding-top: 0;
+  }
+}
+
+/* Pick the photo treatment by input type, in CSS, so layout never shifts */
+@media (hover: hover) and (pointer: fine) {
+  .inlineImg {
+    display: none;
+  }
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .preview {
+    display: none;
+  }
+}
