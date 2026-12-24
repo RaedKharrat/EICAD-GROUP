@@ -1,0 +1,26 @@
+# Free Supabase projects pause after a week without database activity, and free
+# Render services sleep after 15 minutes. Calling the health route every two
+# days wakes the API and runs a query, so the database stays active.
+name: Keep the API and database awake
+
+on:
+  schedule:
+    - cron: "17 6 */2 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the health route
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error --max-time 90 https://eicad-api.onrender.com/api/health; then
+              echo; echo "API and database answered"; exit 0
+            fi
+            echo "Attempt $attempt failed, retrying in 30 s"; sleep 30
+          done
+          exit 1
